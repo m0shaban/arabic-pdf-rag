@@ -1,31 +1,34 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "arabic-pdf-rag"
-version = "0.1.0"
-description = "Arabic-First PDF Extraction, RTL Normalization & Table Chunking Engine for RAG Systems"
+version = "0.2.0"
+description = "Arabic-First PDF Extraction, Logical RTL Restoration & Structural Chunking for RAG Systems"
 readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "MIT" }
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Mohamed Shaban (محمد شعبان العتماني)", email = "msalatmani@gmail.com" }
-]
-maintainers = [
-    { name = "Nesronix Community", email = "dev@nesronix.org" }
+    { name = "Mohamed Shaban", email = "msalatmani@gmail.com" },
 ]
 keywords = [
-    "ai", "python", "nesronix", "robovai", "enterprise", "machine-learning",
-    "arabic pdf rag"
+    "arabic",
+    "pdf",
+    "rag",
+    "nlp",
+    "rtl",
+    "bidi",
+    "chunking",
+    "llm",
+    "python",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -33,23 +36,36 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
     "Operating System :: OS Independent",
-    "Typing :: Typed"
+    "Typing :: Typed",
 ]
 dependencies = [
-    "pypdf>=3.9.0", "arabic-reshaper>=3.0.0", "python-bidi>=0.4.2"
+    "pypdf>=4.0.0",
+    "arabic-reshaper>=3.0.0",
+    "python-bidi>=0.4.2",
 ]
 
 [project.optional-dependencies]
+pymupdf = [
+    "pymupdf>=1.24.0",
+]
 dev = [
-    "pytest>=7.0.0", "ruff>=0.1.0", "mypy>=1.0.0"
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.10.0",
+    "build>=1.2.0",
+]
+benchmark = [
+    "pymupdf>=1.24.0",
+    "reportlab>=4.0.0",
 ]
 
 [project.urls]
-"Homepage" = "https://nesronix.org"
-"Documentation" = "https://github.com/Nesronix/arabic-pdf-rag#readme"
-"Source" = "https://github.com/Nesronix/arabic-pdf-rag"
-"Tracker" = "https://github.com/Nesronix/arabic-pdf-rag/issues"
+Homepage = "https://github.com/m0shaban/arabic-pdf-rag"
+Documentation = "https://github.com/m0shaban/arabic-pdf-rag#readme"
+Repository = "https://github.com/m0shaban/arabic-pdf-rag"
+Issues = "https://github.com/m0shaban/arabic-pdf-rag/issues"
 "Author Portfolio" = "https://msalatmani.org"
 
 [tool.setuptools.packages.find]
@@ -59,18 +75,24 @@ where = ["src"]
 "*" = ["py.typed"]
 
 [tool.pytest.ini_options]
-minversion = "7.0"
+minversion = "8.0"
 addopts = "-ra -q"
-testpaths = [
-    "tests",
-]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py38"
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = false
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["arabic_reshaper", "bidi.*", "pymupdf", "fitz"]
+ignore_missing_imports = true

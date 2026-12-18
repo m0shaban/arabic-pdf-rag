@@ -1,49 +1,32 @@
-# Contributing to Arabic PDF RAG
+# Contributing to `arabic-pdf-rag`
 
-We love your input! We want to make contributing to `arabic-pdf-rag` as easy and transparent as possible, whether it's:
-
-- Reporting a bug
-- Discussing the current state of the code
-- Submitting a fix
-- Proposing new features
-
----
+Contributions, bug reports, and real-world Arabic PDF edge cases are welcome!
 
 ## Development Setup
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Nesronix/arabic-pdf-rag.git
-   cd arabic-pdf-rag
-   ```
+```bash
+git clone https://github.com/m0shaban/arabic-pdf-rag.git
+cd arabic-pdf-rag
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
 
-2. **Create a virtual environment:**
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
+## Verification Before Opening a PR
 
-3. **Install dependencies in editable mode with development tools:**
-   ```bash
-   pip install -e ".[dev]"
-   ```
+All checks below run automatically in GitHub Actions CI:
 
-4. **Run Tests:**
-   ```bash
-   pytest
-   ```
+```bash
+pytest -v
+ruff check src tests examples benchmarks
+mypy src
+python examples/quickstart_rag.py
+python benchmarks/run_benchmark.py
+```
 
----
+## Reporting Arabic Extraction Bugs
 
-## Pull Request Process
-
-1. Fork the repo and create your branch from `main`.
-2. Ensure the test suite passes (`pytest`).
-3. Follow PEP 8 and use type annotations.
-4. Issue that pull request!
-
----
-
-## Community & Support
-- Maintained by [Mohamed Shaban](https://github.com/m0shaban) & [Nesronix Community](https://nesronix.org).
-- For questions, open a GitHub Issue or reach out to `msalatmani@gmail.com`.
+If a specific Arabic PDF extracts incorrectly, please share:
+1. A minimal redacted sample PDF (or the raw `page.raw_text` snippet),
+2. The `backend` (`pypdf` or `pymupdf`) and `page.detected_orientation`, and
+3. The expected logical Arabic output.
