@@ -6,7 +6,7 @@ import io
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO, Literal, Union
+from typing import BinaryIO, Literal
 
 import pypdf
 
@@ -21,7 +21,7 @@ from .normalizer import (
     restore_logical_arabic,
 )
 
-PDFSource = Union[str, Path, bytes, BinaryIO]
+PDFSource = str | Path | bytes | BinaryIO
 RTLMode = Literal["auto", "logical", "visual", "visual_words"]
 ExtractorBackend = Literal["pypdf", "pymupdf"]
 

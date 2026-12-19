@@ -43,7 +43,7 @@ def rank_chunks_bm25(
             df[tok] += 1
 
     scored: list[tuple[float, RAGChunk]] = []
-    for chunk, tokens in zip(chunks, docs_tokens):
+    for chunk, tokens in zip(chunks, docs_tokens, strict=False):
         tf = Counter(tokens)
         dl = len(tokens)
         score = 0.0

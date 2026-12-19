@@ -19,8 +19,8 @@ import statistics
 import sys
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import pypdf
 
@@ -87,7 +87,7 @@ def _bm25_top1_page(
 
     best_page = -1
     best_score = -1.0
-    for (page_num, _), tokens in zip(page_texts, docs):
+    for (page_num, _), tokens in zip(page_texts, docs, strict=False):
         tf = Counter(tokens)
         dl = len(tokens)
         score = 0.0
