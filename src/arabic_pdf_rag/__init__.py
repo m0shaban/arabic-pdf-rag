@@ -13,7 +13,7 @@ from .normalizer import (
     restore_logical_arabic,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Mohamed Shaban"
 __all__ = [
     "ArabicRAGExtractor",

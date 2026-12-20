@@ -143,6 +143,24 @@ python benchmarks/run_benchmark.py
 
 ---
 
+## MCP Server (Claude Desktop / Cursor / Antigravity)
+
+`arabic-pdf-rag` ships a zero-dependency **Model Context Protocol (MCP)** stdio server exposing `extract_arabic_pdf`, `normalize_arabic_text`, `detect_rtl_orientation`, and `chunk_arabic_text`:
+
+```json
+{
+  "mcpServers": {
+    "arabic-pdf-rag": {
+      "command": "arabic-pdf-rag-mcp"
+    }
+  }
+}
+```
+
+Or invoke directly without scripts on `PATH`: `python -m arabic_pdf_rag.mcp_server`.
+
+---
+
 ## Development & Verification
 
 ```bash
@@ -161,4 +179,4 @@ mypy src
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE).
 
-- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Applied AI & Solutions Engineer ([nisronix.com](https://nisronix.com))
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Forward Deployed Engineer (FDE) / AI Solutions Engineer · [Nisronix](https://nisronix.com) (`m.shaban@nisronix.com` · `info@nisronix.com`)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arabic-pdf-rag"
-version = "0.2.0"
+version = "0.3.0"
 description = "Arabic-First PDF Extraction, Logical RTL Restoration & Structural Chunking for RAG Systems"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,6 +22,8 @@ keywords = [
     "bidi",
     "chunking",
     "llm",
+    "mcp",
+    "model-context-protocol",
     "python",
 ]
 classifiers = [
@@ -60,6 +62,9 @@ benchmark = [
     "pymupdf>=1.24.0",
     "reportlab>=4.0.0",
 ]
+
+[project.scripts]
+arabic-pdf-rag-mcp = "arabic_pdf_rag.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/m0shaban/arabic-pdf-rag"
