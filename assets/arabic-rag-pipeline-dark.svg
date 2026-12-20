@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 396" width="1200" height="396" role="img" aria-label="arabic-pdf-rag 4-stage pipeline and real measured HarfBuzz 5-page benchmark">
+  <style>
+    .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  
+  <defs>
+    <pattern id="rag-dark-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#18212E" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="rag-dark-fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1117" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#0D1117" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0.95"/>
+    </linearGradient>
+    <marker id="rag-dark-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#6E8096" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="rag-dark-arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="rag-dark-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="rag-dark-arrow-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="#F87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="396" rx="12" fill="#0D1117" stroke="#263040" stroke-width="1"/>
+  <rect width="1200" height="396" rx="12" fill="url(#rag-dark-grid)"/>
+  <rect width="1200" height="396" rx="12" fill="url(#rag-dark-fade)"/>
+
+  <text x="40" y="40" class="sans" font-size="16" font-weight="600" fill="#EDF2F7">arabic-pdf-rag · extraction to RAG chunks</text>
+  <text x="1160" y="40" text-anchor="end" class="mono" font-size="12" fill="#6E8096">v0.4.1 · pypdf / PyMuPDF + MCP (5 tools)</text>
+
+  <text x="40" y="66" class="mono" font-size="11" fill="#6E8096">Pipeline (100% local / offline)</text>
+
+  
+  <rect x="40" y="80" width="252" height="176" rx="12" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="58" y="108" class="mono" font-size="11" font-weight="600" fill="#6E8096">01</text>
+  <text x="84" y="108" class="sans" font-size="14" font-weight="600" fill="#EDF2F7">Extract</text>
+  <line x1="58" y1="122" x2="274" y2="122" stroke="#263040" stroke-width="1"/>
+  <text x="58" y="150" class="sans" font-size="12" fill="#9FB0C3">Read text-layer PDF via</text>
+  <text x="58" y="172" class="sans" font-size="12" fill="#9FB0C3">pypdf or fast PyMuPDF.</text>
+  <rect x="58" y="196" width="216" height="40" rx="6" fill="#0D1117" stroke="#263040" stroke-width="1"/>
+  <text x="166" y="220" text-anchor="middle" class="mono" font-size="11" fill="#EDF2F7">raw FE70-FEFF glyphs</text>
+  <line x1="292" y1="168" x2="324" y2="168" stroke="#6E8096" stroke-width="1.4" marker-end="url(#rag-dark-arrow)"/>
+
+  
+  <rect x="328" y="80" width="252" height="176" rx="12" fill="#17263D" stroke="#2B4A73" stroke-width="1"/>
+  <text x="346" y="108" class="mono" font-size="11" font-weight="600" fill="#60A5FA">02</text>
+  <text x="372" y="108" class="sans" font-size="14" font-weight="600" fill="#EDF2F7">Detect RTL</text>
+  <line x1="346" y1="122" x2="562" y2="122" stroke="#263040" stroke-width="1"/>
+  <text x="346" y="150" class="sans" font-size="12" fill="#9FB0C3">3-mode classifier: logical,</text>
+  <text x="346" y="172" class="sans" font-size="12" fill="#9FB0C3">visual_words, visual_line.</text>
+  <rect x="346" y="196" width="216" height="40" rx="6" fill="#0D1117" stroke="#263040" stroke-width="1"/>
+  <text x="454" y="220" text-anchor="middle" class="mono" font-size="11" fill="#EDF2F7">rtl_mode=&quot;auto&quot;</text>
+  <line x1="580" y1="168" x2="612" y2="168" stroke="#60A5FA" stroke-width="1.4" marker-end="url(#rag-dark-arrow-accent)"/>
+
+  
+  <rect x="616" y="80" width="252" height="176" rx="12" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="634" y="108" class="mono" font-size="11" font-weight="600" fill="#6E8096">03</text>
+  <text x="660" y="108" class="sans" font-size="14" font-weight="600" fill="#EDF2F7">Normalize &amp; clean</text>
+  <line x1="634" y1="122" x2="850" y2="122" stroke="#263040" stroke-width="1"/>
+  <text x="634" y="150" class="sans" font-size="12" fill="#9FB0C3">Pre-NFKC Shadda fix +</text>
+  <text x="634" y="172" class="sans" font-size="12" fill="#9FB0C3">acronym-safe OCR cleaner.</text>
+  <rect x="634" y="196" width="216" height="40" rx="6" fill="#0D1117" stroke="#263040" stroke-width="1"/>
+  <text x="742" y="220" text-anchor="middle" class="mono" font-size="11" fill="#EDF2F7">clean_arabic_ocr_text</text>
+  <line x1="868" y1="168" x2="900" y2="168" stroke="#6E8096" stroke-width="1.4" marker-end="url(#rag-dark-arrow)"/>
+
+  
+  <rect x="904" y="80" width="252" height="176" rx="12" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="922" y="108" class="mono" font-size="11" font-weight="600" fill="#6E8096">04</text>
+  <text x="948" y="108" class="sans" font-size="14" font-weight="600" fill="#EDF2F7">Chunk &amp; index</text>
+  <line x1="922" y1="122" x2="1138" y2="122" stroke="#263040" stroke-width="1"/>
+  <text x="922" y="150" class="sans" font-size="12" fill="#9FB0C3">Arabic sentence bounds +</text>
+  <text x="922" y="172" class="sans" font-size="12" fill="#9FB0C3">header-repeating tables.</text>
+  <rect x="922" y="196" width="216" height="40" rx="6" fill="#0D1117" stroke="#263040" stroke-width="1"/>
+  <text x="1030" y="220" text-anchor="middle" class="mono" font-size="11" fill="#EDF2F7">arabic_ratio metadata</text>
+
+  <!-- Measured benchmark label -->
+  <text x="40" y="280" class="mono" font-size="11" fill="#6E8096">Measured on benchmarks/sample_arabic_report.pdf (HarfBuzz, 5 pages, 10 queries, 15 terms)</text>
+
+  
+  <rect x="40" y="292" width="272" height="76" rx="10" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="58" y="316" class="sans" font-size="12" fill="#9FB0C3">Retrieval Hit@1 (pypdf)</text>
+  <text x="58" y="348" class="mono" font-size="15" fill="#6E8096">50%<tspan dx="10" fill="#6E8096">→</tspan><tspan dx="10" font-size="18" font-weight="600" fill="#4ADE80">100%</tspan></text>
+  <text x="294" y="348" text-anchor="end" class="mono" font-size="11" fill="#6E8096">10/10</text>
+  
+  <rect x="324" y="292" width="272" height="76" rx="10" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="342" y="316" class="sans" font-size="12" fill="#9FB0C3">Arabic term recovery</text>
+  <text x="342" y="348" class="mono" font-size="15" fill="#6E8096">0%<tspan dx="10" fill="#6E8096">→</tspan><tspan dx="10" font-size="18" font-weight="600" fill="#4ADE80">100%</tspan></text>
+  <text x="578" y="348" text-anchor="end" class="mono" font-size="11" fill="#6E8096">15/15</text>
+  
+  <rect x="608" y="292" width="272" height="76" rx="10" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="626" y="316" class="sans" font-size="12" fill="#9FB0C3">Corrupt FE70-FEFF glyphs</text>
+  <text x="626" y="348" class="mono" font-size="15" fill="#6E8096">1,730<tspan dx="10" fill="#6E8096">→</tspan><tspan dx="10" font-size="18" font-weight="600" fill="#4ADE80">0</tspan></text>
+  <text x="862" y="348" text-anchor="end" class="mono" font-size="11" fill="#6E8096">clean</text>
+  <rect x="892" y="292" width="268" height="76" rx="10" fill="#131922" stroke="#263040" stroke-width="1"/>
+  <text x="910" y="316" class="sans" font-size="12" fill="#9FB0C3">PyMuPDF median time</text>
+  <text x="910" y="346" class="mono" font-size="18" font-weight="600" fill="#60A5FA">14.02 ms</text>
+  <text x="1142" y="346" text-anchor="end" class="mono" font-size="11" fill="#6E8096">356.6 p/s</text>
+</svg>

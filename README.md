@@ -1,6 +1,4 @@
-# `arabic-pdf-rag`
-
-<div align="center">
+# arabic-pdf-rag
 
 [![CI](https://github.com/m0shaban/arabic-pdf-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/m0shaban/arabic-pdf-rag/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/arabic-pdf-rag.svg?style=flat-square&color=blue)](https://pypi.org/project/arabic-pdf-rag/)
@@ -9,61 +7,58 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
 
-**Arabic-First PDF Extraction, Logical RTL Restoration & Structural Chunking for RAG Pipelines.**
+Arabic-first PDF extraction, logical RTL restoration, scanned OCR cleaning, and structural chunking for local RAG pipelines. Runs offline with zero cloud calls.
 
-Runs 100% locally and offline — built for air-gapped document intelligence (`GSD-AI`) and Arabic RFQ / contract workflows (`Valence`).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/arabic-rag-pipeline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/arabic-rag-pipeline-light.svg">
+  <img alt="arabic-pdf-rag 4-stage pipeline and measured HarfBuzz benchmark" src="./assets/arabic-rag-pipeline-light.svg" width="100%">
+</picture>
 
-</div>
+## What breaks in standard PDF extraction
 
----
+When you run `pypdf` directly on Arabic PDFs, three bugs ruin search and embeddings:
 
-## Why This Library Exists
+1. **Reversed Arabic character streams:** depending on the producer (HarfBuzz, Word, ReportLab, ERP exporters), Arabic text comes out either per-word reversed (`ﺮﻳﺮﻘﺗ ﻢﻴﻴﻘﺗ`) or full-line visually reversed.
+2. **Presentation Forms-B (`U+FE70-U+FEFF`):** glyphs stay in visual presentation forms instead of canonical Arabic Unicode (`U+0621-U+064A`), giving 0% exact keyword match in BM25.
+3. **The `NFKC` Shadda bug:** calling `unicodedata.normalize("NFKC", text)` blindly turns Presentation Forms-A diacritic ligatures like `U+FC60` into a leading space plus combining mark, splitting words like `"تُطبَّق"` into `"تطب ق"`.
 
-Standard PDF extractors (`pypdf`, etc.) break Arabic RAG pipelines in three recurring ways:
+Before (raw `pypdf` on `benchmarks/sample_arabic_report.pdf`):
 
-1. **Reversed Arabic character streams:** Depending on the PDF generator (HarfBuzz, Word, ReportLab, ERP exporters), extracted Arabic arrives either **per-word reversed** (`ﺮﻳﺮﻘﺗ ﻢﻴﻴﻘﺗ`) or **full-line visually reversed**.
-2. **Presentation Forms-B (`U+FE70–U+FEFF`):** Extracted glyphs remain in visual presentation forms instead of canonical Arabic Unicode (`U+0621–U+064A`), causing **0% exact keyword match** in BM25 and degraded multilingual embeddings.
-3. **The hidden `NFKC` Shadda bug:** Calling `unicodedata.normalize("NFKC", text)` naively turns Presentation Forms-A diacritic ligatures like `U+FC60` (`ARABIC LIGATURE SHADDA WITH FATHA ISOLATED FORM`) into a **leading space + combining marks**, splitting words like `"تُطبَّق"` into `"تطب ق"`.
-
-**Before (`pypdf` raw output on `benchmarks/sample_arabic_report.pdf`):**
 ```text
 ﺮﻳﺮﻘﺗ ﻢﻴﻴﻘﺗ ﺔﻤﻈﻧﺃ ﻉﺎﺟﺮﺘﺳﻻﺍ ﺯﺰﻌﻤﻟﺍ ءﺎﻛﺬﻟﺎﺑ ﻲﻋﺎﻨﻄﺻﻻﺍ )RAG) - 2026
 ```
 
-**After (`arabic-pdf-rag` with `rtl_mode="auto"`):**
+After (`arabic-pdf-rag` with `rtl_mode="auto"`):
+
 ```text
 تقرير تقييم انظمة الاسترجاع المعزز بالذكاء الاصطناعي (RAG) - 2026
 ```
 
----
+## Capabilities
 
-## Key Capabilities
-
-- **Automatic 3-Mode RTL Detection (`detect_rtl_orientation`):** Distinguishes `logical`, `visual_words` (per-word reversed), and `visual_line` (full-line visual) streams using contextual Presentation Forms-B analysis + Arabic syntactic cues — without ever corrupting already-logical text.
-- **Safe Arabic Normalization (`normalize_arabic_text`):** Maps Presentation Forms-A/B diacritics and Lam-Alef ligatures (`ﻻ/ﻷ/ﻹ/ﻵ`) before `NFKC` (preventing mid-word splits), strips Harakat/Tatweel/BiDi control chars, fixes soft hyphens (`Air\xadGapped` -> `Air-Gapped`), and provides opt-in flags for `ة -> ه`, `ى -> ي`, and `٠-٩ -> 0-9`.
-- **Arabic-Aware Structural Chunking (`chunk_document`):** Splits along Arabic/Latin sentence boundaries (`؟`, `؛`, `.`, `!`) with configurable overlap, keeps pipe/tab tables intact, and repeats table headers when large tables split across chunks.
-- **Dual Extraction Backends:** Lightweight default `pypdf` backend + optional high-speed `pymupdf` backend (`pip install "arabic-pdf-rag[pymupdf]"`).
-- **Rich RAG Metadata:** Emits `doc_id`, `source_page`, `chunk_type` (`text` | `table`), `word_count`, `char_count`, and `arabic_ratio` (useful for triggering OCR fallback on scanned pages).
-
----
+- **3-mode RTL detection (`detect_rtl_orientation`):** distinguishes `logical`, `visual_words`, and `visual_line` using Presentation Forms-B context and Arabic cues without reversing already-logical text.
+- **Safe normalization (`normalize_arabic_text`):** maps Presentation Forms-A/B diacritics and Lam-Alef ligatures before `NFKC`, strips Harakat/Tatweel/BiDi controls, fixes soft hyphens, and offers opt-in flags for `ة -> ه`, `ى -> ي`, and `٠-٩ -> 0-9`.
+- **Acronym-safe OCR cleaning (`clean_arabic_ocr_text`):** joins broken `ال` and preposition splits (`ب ال نظام` -> `بالنظام`), strips corrupt OCR glyphs before RTL scoring, preserves uppercase 2-letter acronyms (`AI`, `IT`, `HR`, `QA`, `SA`, `AE`, `EG`), and handles trailing punctuation.
+- **Structural RAG chunking (`chunk_document`):** splits on Arabic and Latin sentence boundaries (`؟`, `؛`, `.`, `!`) with overlap, keeps pipe/tab tables intact, and repeats table headers on splits.
+- **Two backends:** lightweight `pypdf` by default, optional fast `pymupdf` (`pip install "arabic-pdf-rag[pymupdf]"`).
+- **Metadata:** emits `doc_id`, `source_page`, `chunk_type` (`text` or `table`), `word_count`, `char_count`, and `arabic_ratio` for routing scanned pages to OCR.
 
 ## Installation
 
 ```bash
 pip install arabic-pdf-rag
 
-# Optional high-speed PyMuPDF backend
+# Optional PyMuPDF backend
 pip install "arabic-pdf-rag[pymupdf]"
 
 # Or with uv
 uv add arabic-pdf-rag
 ```
 
----
-
 ## Quickstart
 
-### 1. One-Step Extract & Chunk for Vector Stores
+### 1. Extract and chunk for vector stores
 
 ```python
 from arabic_pdf_rag import ArabicRAGExtractor
@@ -80,7 +75,7 @@ for chunk in chunks[:2]:
     print(chunk.text[:160])
 ```
 
-### 2. Inspect Pages & Normalize Custom Queries
+### 2. Inspect pages and normalize queries
 
 ```python
 from arabic_pdf_rag import ArabicRAGExtractor, NormalizationConfig, normalize_arabic_text
@@ -98,19 +93,15 @@ print(normalize_arabic_text("تُطبَّق الصلاحيات في ٢٠٢٦", c
 # -> "تطبق الصلاحيات في 2026"
 ```
 
-### 3. Run the End-to-End Arabic BM25 Retrieval Demo
+### 3. Run the BM25 retrieval demo
 
 ```bash
 python examples/quickstart_rag.py
 ```
 
----
+## Reproducible Arabic benchmark
 
-## Reproducible Arabic Benchmark
-
-Measured directly on the committed 5-page Arabic PDFs (`benchmarks/sample_arabic_report.pdf` and `tests/fixtures/sample_arabic_reportlab.pdf`) across **10 Arabic domain queries** and **15 ground-truth Arabic terms** (median of 15 runs; Python 3.12.10, Windows 11, `pypdf 7.4.1`).
-
-Reproduce locally:
+Measured on the committed 5-page Arabic PDFs (`benchmarks/sample_arabic_report.pdf` and `tests/fixtures/sample_arabic_reportlab.pdf`) across 10 Arabic queries and 15 ground-truth Arabic terms (median of 15 runs; Python 3.12.10, Windows 11, `pypdf 7.4.1`).
 
 ```bash
 python benchmarks/run_benchmark.py
@@ -118,7 +109,7 @@ python benchmarks/run_benchmark.py
 
 ### HarfBuzz Arabic PDF (5 pages, per-word reversed in `pypdf`)
 
-| Pipeline | Retrieval Hit@1 | Arabic Term Recovery | Corrupted Glyphs (`FE70–FEFF`) | Median Time | Throughput |
+| Pipeline | Retrieval Hit@1 | Arabic Term Recovery | Corrupt Glyphs (`FE70-FEFF`) | Median Time | Throughput |
 |---|---:|---:|---:|---:|---:|
 | Raw `pypdf` (baseline) | 5/10 (50%)* | 0/15 (0%) | 1,730 | 179.10 ms | 27.9 p/s |
 | `arabic-pdf-rag` (`pypdf`) | **10/10 (100%)** | **15/15 (100%)** | **0** | 191.02 ms | 26.2 p/s |
@@ -126,42 +117,37 @@ python benchmarks/run_benchmark.py
 
 ### ReportLab Arabic PDF (5 pages, Presentation Forms-B)
 
-| Pipeline | Retrieval Hit@1 | Arabic Term Recovery | Corrupted Glyphs (`FE70–FEFF`) | Median Time | Throughput |
+| Pipeline | Retrieval Hit@1 | Arabic Term Recovery | Corrupt Glyphs (`FE70-FEFF`) | Median Time | Throughput |
 |---|---:|---:|---:|---:|---:|
 | Raw `pypdf` (baseline) | 7/10 (70%)* | 0/15 (0%) | 1,735 | 26.00 ms | 192.3 p/s |
 | `arabic-pdf-rag` (`pypdf`) | **10/10 (100%)** | **15/15 (100%)** | **0** | 32.70 ms | 152.9 p/s |
 | `arabic-pdf-rag` (`pymupdf`) | **10/10 (100%)** | **15/15 (100%)** | **0** | **12.15 ms** | **411.6 p/s** |
 
-*\*Baseline `pypdf` only matched queries containing ASCII tokens (`GSD-AI`, `Qdrant`, `AES-256`); Arabic term matching was 0/15.*
+*\*Baseline `pypdf` only matched queries containing ASCII tokens (`GSD-AI`, `Qdrant`, `AES-256`). Arabic term matching was 0/15.*
 
----
+## Scope and limitations
 
-## Scope & Limitations
+- **Text-layer PDFs only:** for scanned image-only PDFs (where `page.clean_text == ""` or `page.arabic_ratio == 0.0`), run OCR first, then pass the output to `clean_arabic_ocr_text`.
+- **Visual display helper:** `fix_bidi_text()` is for visual-only renderers (ReportLab, Pillow, terminals). Leave `reshape_bidi=False` when feeding embeddings or search indexes.
 
-- **Text-layer PDFs only:** This package extracts and repairs embedded PDF text streams. For scanned image-only PDFs (where `page.clean_text == ""` or `page.arabic_ratio == 0.0`), route those pages to an OCR engine before chunking.
-- **Visual display helper:** `fix_bidi_text()` is retained only for visual-only renderers (ReportLab/Pillow/terminals). Do **not** enable `reshape_bidi=True` when feeding text into embeddings or search indexes.
+## MCP server
 
----
-
-## MCP Server (Claude Desktop / Cursor / Antigravity)
-
-`arabic-pdf-rag` ships a zero-dependency **Model Context Protocol (MCP)** stdio server exposing `extract_arabic_pdf`, `normalize_arabic_text`, `detect_rtl_orientation`, and `chunk_arabic_text`:
+Exposes 5 tools over zero-dependency JSON-RPC 2.0 `stdio`: `extract_arabic_pdf`, `normalize_arabic_text`, `detect_rtl_orientation`, `chunk_arabic_text`, and `clean_arabic_ocr_text`.
 
 ```json
 {
   "mcpServers": {
     "arabic-pdf-rag": {
-      "command": "arabic-pdf-rag-mcp"
+      "command": "uvx",
+      "args": ["--from", "arabic-pdf-rag", "arabic-pdf-rag-mcp"]
     }
   }
 }
 ```
 
-Or invoke directly without scripts on `PATH`: `python -m arabic_pdf_rag.mcp_server`.
+Or run directly: `python -m arabic_pdf_rag.mcp_server`.
 
----
-
-## Development & Verification
+## Development
 
 ```bash
 git clone https://github.com/m0shaban/arabic-pdf-rag.git
@@ -173,10 +159,8 @@ ruff check src tests examples benchmarks
 mypy src
 ```
 
----
+## License and author
 
-## License & Author
+MIT License. See [LICENSE](LICENSE).
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE).
-
-- **Author:** [Mohamed Shaban](https://github.com/m0shaban) — Forward Deployed Engineer (FDE) / AI Solutions Engineer · [Nisronix](https://nisronix.com) (`m.shaban@nisronix.com` · `info@nisronix.com`)
+- **Author:** [Mohamed Shaban](https://github.com/m0shaban), Forward Deployed Engineer / AI Solutions Engineer at [Nisronix](https://nisronix.com) (`m.shaban@nisronix.com` · `info@nisronix.com`).
