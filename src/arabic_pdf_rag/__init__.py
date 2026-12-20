@@ -20,7 +20,7 @@ from .ocr_cleaner import (
     repair_arabic_ocr_spacing,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 __author__ = "Mohamed Shaban"
 __all__ = [
     "ArabicRAGExtractor",

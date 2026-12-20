@@ -19,18 +19,22 @@ def test_normalize_persian_and_urdu_variants() -> None:
 
 
 def test_repair_arabic_ocr_spacing() -> None:
-    raw = "تم اعتماد ال تقرير و المشروع ب النظام الجديد ف التعاقد"
+    raw = "تم اعتماد ال تقرير، و المشروع ب ال نظام الجديد ف التعاقد."
     fixed = repair_arabic_ocr_spacing(raw)
-    assert "التقرير" in fixed
+    assert "التقرير،" in fixed
     assert "والمشروع" in fixed
     assert "بالنظام" in fixed
-    assert "فالتعاقد" in fixed
+    assert "فالتعاقد." in fixed
 
 
 def test_filter_ocr_noise_and_stuttering() -> None:
-    raw = "المديرررر العام |||| ly معتمد === https://nisronix.com/v2 §§"
+    raw = "المديرررر العام (AI) و HR و IT |||| ly معتمد (النظام (2026)) === https://nisronix.com/v2 §§"
     cleaned = filter_ocr_noise(raw)
     assert "المدير العام" in cleaned
+    assert "(AI)" in cleaned
+    assert "HR" in cleaned
+    assert "IT" in cleaned
+    assert "(النظام (2026))" in cleaned
     assert "||||" not in cleaned
     assert "ly" not in cleaned.split()
     assert "https://nisronix.com/v2" in cleaned
