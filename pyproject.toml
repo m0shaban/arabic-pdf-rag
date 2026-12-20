@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arabic-pdf-rag"
-version = "0.3.0"
+version = "0.4.0"
 description = "Arabic-First PDF Extraction, Logical RTL Restoration & Structural Chunking for RAG Systems"
 readme = "README.md"
 requires-python = ">=3.10"

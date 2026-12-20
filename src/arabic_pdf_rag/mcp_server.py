@@ -24,6 +24,7 @@ from .normalizer import (
     normalize_arabic_text,
     restore_logical_arabic,
 )
+from .ocr_cleaner import OCRCleanConfig, clean_arabic_ocr_text
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -97,6 +98,24 @@ TOOLS: list[dict[str, Any]] = [
                 "page_number": {"type": "integer", "default": 1},
                 "chunk_size": {"type": "integer", "default": 300},
                 "overlap": {"type": "integer", "default": 40},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "clean_arabic_ocr_text",
+        "description": (
+            "Repair scanned Arabic OCR output: normalize Persian/Urdu variants, fix broken "
+            "Arabic 'ال' and prefix spacing, collapse OCR character stuttering, and strip debris."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "restore_rtl": {"type": "boolean", "default": True},
+                "repair_spacing": {"type": "boolean", "default": True},
+                "filter_noise": {"type": "boolean", "default": True},
+                "normalize_arabic_digits": {"type": "boolean", "default": False},
             },
             "required": ["text"],
         },
@@ -181,6 +200,19 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             ],
         }
 
+    if name == "clean_arabic_ocr_text":
+        ocr_cfg = OCRCleanConfig(
+            restore_rtl=bool(arguments.get("restore_rtl", True)),
+            repair_spacing=bool(arguments.get("repair_spacing", True)),
+            filter_noise=bool(arguments.get("filter_noise", True)),
+            normalize_arabic_digits=bool(arguments.get("normalize_arabic_digits", False)),
+        )
+        cleaned = clean_arabic_ocr_text(str(arguments["text"]), config=ocr_cfg)
+        return {
+            "cleaned_text": cleaned,
+            "arabic_ratio": round(arabic_ratio(cleaned), 4),
+        }
+
     raise ValueError(f"Unknown tool: {name!r}")
 
 
@@ -243,7 +275,7 @@ def handle_jsonrpc_message(message: dict[str, Any]) -> dict[str, Any] | None:
 def serve_stdio(stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout) -> None:
     """Run the line-delimited JSON-RPC 2.0 MCP server loop over stdio."""
     for raw_line in stdin:
-        line = raw_line.strip()
+        line = raw_line.lstrip("\ufeff").strip()
         if not line:
             continue
         try:
