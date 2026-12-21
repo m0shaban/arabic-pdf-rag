@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![Typed](https://img.shields.io/badge/typing-mypy%20strict-blue.svg?style=flat-square)](https://mypy-lang.org/)
+[![m0shaban/arabic-pdf-rag MCP server](https://glama.ai/mcp/servers/m0shaban/arabic-pdf-rag/badges/score.svg)](https://glama.ai/mcp/servers/m0shaban/arabic-pdf-rag)
 
 Arabic-first PDF extraction, logical RTL restoration, scanned OCR cleaning, and structural chunking for local RAG pipelines. Runs offline with zero cloud calls.
 
